@@ -593,58 +593,10 @@ function renderProperty(d) {
       `<br><span class="popup-line">${x.area_sqft.toLocaleString("en-SG")} sqft · ` +
       `${esc(x.floor_range)} flr · ${esc(x.type_of_sale)}</span></td>` +
       `<td class="num">${fmtMoney(x.price)}</td>` +
-      `<td class="num">${x.psf ? fmtMoney(x.psf) : "–"}</td></tr>` + prevSaleRow(x),
+      `<td class="num">${x.psf ? fmtMoney(x.psf) : "–"}</td></tr>`,
   };
   closeBandDetail();  // the #band-detail slot above is a fresh, empty element
   renderBandsChart(d);
-}
-
-// ── Previous sale + profit, under each private drill-down row ────────────────
-//
-// profit.attach_previous_sales infers the previous sale (URA has no unit
-// numbers: same size + floor range) and the gross / estimated net profit on it.
-// A full-width second row, not extra columns: the table is already at its
-// phone-width limit, and the profit line needs room to wrap.
-
-const fmtSigned = (n) => (n < 0 ? "−" : "+") + fmtMoney(Math.abs(n));
-const fmtPct = (n) => (n < 0 ? "−" : "+") + Math.abs(n).toFixed(1) + "%";
-
-function fmtHeld(months) {
-  const y = Math.floor(months / 12), m = months % 12;
-  if (!y) return `${m} mo`;
-  return m ? `${y}y ${m}m` : `${y}y`;
-}
-
-// "+S$260,000 (+14.9% · +4.7%/yr)" — the sign is in the text, colour only repeats it.
-function profitFigure(abs, pct, annual) {
-  const cls = abs < 0 ? "pl-down" : "pl-up";
-  const yr = annual == null ? "" : ` · ${fmtPct(annual)}/yr`;
-  return `<span class="${cls}">${fmtSigned(abs)}</span> (${fmtPct(pct)}${yr})`;
-}
-
-function prevSaleRow(x) {
-  if (x.type_of_sale === "New Sale" || x.prev === undefined) return "";
-  if (!x.prev) {
-    return `<tr class="prev-row"><td colspan="3"><span class="muted">No earlier sale of this size ` +
-      `and floor range in URA's record</span></td></tr>`;
-  }
-  const p = x.prev, pr = x.profit, c = pr.costs;
-  const maybe = p.candidates > 1
-    ? ` · <span class="muted" title="${p.candidates} earlier sales share this size and floor range; ` +
-      `the latest is shown">1 of ${p.candidates} similar units</span>`
-    : "";
-  const breakdown =
-    `Buyer's stamp duty ${fmtMoney(c.bsd)} · Seller's stamp duty ${fmtMoney(c.ssd)} · ` +
-    `Agent commission ${fmtMoney(c.commission)} · Legal ${fmtMoney(c.legal)}`;
-  return (
-    `<tr class="prev-row"><td colspan="3">` +
-    `<div>Prev ${esc(p.contract_date_display)} (${esc(p.type_of_sale)}) · ${fmtMoney(p.price)} · ` +
-    `${p.psf ? fmtMoney(p.psf) + " psf" : "–"}${maybe}</div>` +
-    `<div>Gross ${profitFigure(pr.gross, pr.gross_pct, pr.gross_annual_pct)}</div>` +
-    `<div title="${esc(breakdown)}">Net est. ${profitFigure(pr.net, pr.net_pct, pr.net_annual_pct)}` +
-    ` · held ${fmtHeld(pr.holding_months)}</div>` +
-    `</td></tr>`
-  );
 }
 
 // PropertyGuru search links, one row per bedroom type (private) or flat type
@@ -972,9 +924,7 @@ function renderBandDetail(box, band, t, drill) {
       `<div class="band-scroll"><table>` +
       "<tr><th>Date</th><th class='num'>Price</th><th class='num'>PSF</th></tr>";
     for (const x of txns) html += drill.row(x);
-    html += "</table></div>";
-    if (t.profit_note) html += `<p class="liq-foot">${esc(t.profit_note)}</p>`;
-    box.innerHTML = html;
+    box.innerHTML = html + "</table></div>";
   }
   el("band-close").onclick = closeBandDetail;
   box.scrollIntoView({ block: "start", behavior: "smooth" });

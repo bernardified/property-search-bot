@@ -312,21 +312,6 @@ body {
    the row height for no gain. The sub-line under the date may wrap. */
 .band-scroll td, .band-scroll th { white-space: nowrap; }
 
-/* Previous sale + profit: a full-width second line that belongs to the sale
-   above it, so the pair shares one divider and the sub-row may wrap. */
-#results .band-scroll tr:has(+ .prev-row) td { border-bottom: none; padding-bottom: 2px; }
-#results .band-scroll .prev-row td {
-  white-space: normal;
-  padding-top: 0;
-  font-size: 0.74rem;
-  line-height: 1.45;
-  color: #444d5c;
-  font-variant-numeric: tabular-nums;
-}
-.band-scroll .prev-row .muted { color: #6b7280; }
-.pl-up { color: #15803d; font-weight: 600; }
-.pl-down { color: #b91c1c; font-weight: 600; }
-
 /* Heading for the always-visible latest-sale table (was a <details> toggle). */
 #results .sub-head {
   margin: 12px 0 0;

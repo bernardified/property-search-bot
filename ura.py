@@ -280,7 +280,6 @@ def _txn_entry(item: dict) -> tuple[str, dict] | None:
         "price": price,
         "psf": round(price / area_sqft) if area_sqft > 0 else None,
         "area_sqft": round(area_sqft),
-        "area_sqm": area_sqm,
         "floor_range": txn.get("floorRange", "-"),
         "type_of_sale": _sale_type_label(txn.get("typeOfSale", "")),
         "property_type": property_type,
