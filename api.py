@@ -34,6 +34,7 @@ from fastapi.staticfiles import StaticFiles
 
 import hdb
 from ura import search_property, price_trend, band_transactions
+from profit import attach_previous_sales, PROFIT_NOTE
 from liquidity import liquidity_for_project, liquidity_verdict, _format_gap
 from propertyguru import listing_links, hdb_listing_links
 from rental import get_rental_by_band
@@ -1498,9 +1499,17 @@ def api_transactions(
     /api/property carries only the latest sale per band — the drill-down list
     is fetched on demand when the user taps a band, so the first payload (the
     one a phone waits on) stays small. Called with the already-resolved
-    development name, same re-query pattern as /api/trend."""
+    development name, same re-query pattern as /api/trend.
+
+    Each sale also carries its inferred previous sale and the gross / estimated
+    net profit on it (`profit.attach_previous_sales`) — added fields only; the
+    band holds every candidate, since a unit's area fixes its band."""
     with _search_lock:
-        return band_transactions(q, band, from_index=True)
+        result = band_transactions(q, band, from_index=True)
+    if result.get("transactions"):
+        attach_previous_sales(result["transactions"])
+        result["profit_note"] = PROFIT_NOTE
+    return result
 
 
 @app.get("/api/amenities")
